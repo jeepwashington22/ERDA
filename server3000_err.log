@@ -7,3 +7,19 @@
 
 [ioredis] Unhandled error event: Error: read ECONNRESET
     at TLSWrap.onStreamRead (node:internal/stream_base_commons:216:20)
+[ioredis] Unhandled error event: Error: read ECONNRESET
+    at TLSWrap.onStreamRead (node:internal/stream_base_commons:216:20)
+[ioredis] Unhandled error event: Error: read ECONNRESET
+    at TLSWrap.onStreamRead (node:internal/stream_base_commons:216:20)
+[ioredis] Unhandled error event: Error: getaddrinfo ENOTFOUND cuddly-beetle-132500.upstash.io
+    at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26)
+[ioredis] Unhandled error event: Error: getaddrinfo ENOTFOUND cuddly-beetle-132500.upstash.io
+    at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26)
+[ioredis] Unhandled error event: Error: getaddrinfo ENOTFOUND cuddly-beetle-132500.upstash.io
+    at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26)
+[ioredis] Unhandled error event: Error: getaddrinfo ENOTFOUND cuddly-beetle-132500.upstash.io
+    at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26)
+[ioredis] Unhandled error event: Error: getaddrinfo ENOTFOUND cuddly-beetle-132500.upstash.io
+    at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26)
+[ioredis] Unhandled error event: Error: read ECONNRESET
+    at TLSWrap.onStreamRead (node:internal/stream_base_commons:216:20)
