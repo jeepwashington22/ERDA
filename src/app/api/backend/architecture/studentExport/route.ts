@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
     search: searchParams.get("search") ?? undefined,
     grade: searchParams.get("grade") ?? undefined,
     year: searchParams.get("year") ?? undefined,
-    status: searchParams.get("status") ?? undefined,
+    city: searchParams.get("city") ?? undefined,
   };
 
   const students = await getStudentsForExport(filters);

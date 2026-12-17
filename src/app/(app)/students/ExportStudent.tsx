@@ -5,14 +5,14 @@ import { useState } from "react";
 type Props = {
   gradeLevels: string[];
   schoolYears: string[];
-  statuses: string[];
+  cities: string[];
 };
 
-export function ExportStudentsButton({ gradeLevels, schoolYears, statuses }: Props) {
+export function ExportStudentsButton({ gradeLevels, schoolYears, cities }: Props) {
   const [open, setOpen] = useState(false);
   const [grade, setGrade] = useState("");
   const [year, setYear] = useState("");
-  const [status, setStatus] = useState("");
+  const [city, setCity] = useState("");
   const [isExporting, setIsExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -24,7 +24,7 @@ export function ExportStudentsButton({ gradeLevels, schoolYears, statuses }: Pro
       const params = new URLSearchParams();
       if (grade) params.set("grade", grade);
       if (year) params.set("year", year);
-      if (status) params.set("status", status);
+      if (city) params.set("city", city);
 
       const res = await fetch(`/api/students/export?${params.toString()}`);
       if (!res.ok) {
@@ -126,11 +126,11 @@ export function ExportStudentsButton({ gradeLevels, schoolYears, statuses }: Pro
               </label>
 
               <label className="block space-y-1.5 text-sm font-semibold text-slate-700">
-                Education status
-                <select className={selectClass} value={status} onChange={(e) => setStatus(e.target.value)}>
-                  <option value="">All statuses</option>
-                  {statuses.map((s) => (
-                    <option key={s} value={s}>{s}</option>
+                City/Municipality
+                <select className={selectClass} value={city} onChange={(e) => setCity(e.target.value)}>
+                  <option value="">All cities/municipalities</option>
+                  {cities.map((c) => (
+                    <option key={c} value={c}>{c}</option>
                   ))}
                 </select>
               </label>

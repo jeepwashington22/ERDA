@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 
 import {
   getStudentRegistryRows,
@@ -15,13 +15,13 @@ const PAGE_SIZE = 25;
 export default async function StudentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ search?: string; grade?: string; year?: string; status?: string; page?: string }>;
+  searchParams: Promise<{ search?: string; grade?: string; year?: string; city?: string; page?: string }>;
 }) {
   // Auth + profile (name, role) are resolved once per request in the shared
   // (app) layout. While this page fetches, the segment loading.tsx renders a
   // centered loading state inside the persistent shell.
   const params = await searchParams;
-  const filters = { search: params.search, grade: params.grade, year: params.year, status: params.status };
+  const filters = { search: params.search, grade: params.grade, year: params.year, city: params.city };
   const currentPage = Math.max(1, Number(params.page) || 1);
 
   const [{ rows: students, totalCount }, filterOptions] = await Promise.all([
@@ -38,33 +38,41 @@ export default async function StudentsPage({
     if (params.search) p.set("search", params.search);
     if (params.grade) p.set("grade", params.grade);
     if (params.year) p.set("year", params.year);
-    if (params.status) p.set("status", params.status);
+    if (params.city) p.set("city", params.city);
     p.set("page", String(targetPage));
     return `/students?${p.toString()}`;
   }
 
   return (
-    <div className="flex h-full w-full flex-col gap-4 bg-slate-100 p-4">
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div className="flex h-full w-full flex-col gap-4 bg-gradient-to-br from-slate-100 via-white to-emerald-50 p-4 lg:p-5">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_18px_50px_-30px_rgba(15,23,42,0.35)]">
         {/* Directory header */}
-        <div className="flex shrink-0 items-center justify-between border-b border-emerald-100 bg-white px-5 py-3">
-          <h2 className="text-sm font-semibold text-slate-950">Student Directory</h2>
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-white px-5 py-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-100" />
+              <h2 className="text-base font-semibold text-slate-950">Student Directory</h2>
+            </div>
+            <p className="mt-1 text-xs text-slate-500">Search, filter, and manage scholar records</p>
+          </div>
           <div className="flex items-center gap-3">
-            <p className="text-xs text-slate-500">{totalCount} records</p>
+            <p className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
+              {totalCount.toLocaleString()} records
+            </p>
             <ExportStudentsButton
               gradeLevels={filterOptions.gradeLevels}
               schoolYears={filterOptions.schoolYears}
-              statuses={filterOptions.statuses}
+              cities={filterOptions.cities}
             />
           </div>
         </div>
 
         {/* Filters strip */}
-        <div className="shrink-0 border-b border-emerald-100 bg-white px-5 py-2.5">
+        <div className="shrink-0 border-b border-slate-200 bg-slate-50/70 px-5 py-3">
           <StudentFilters
             gradeLevels={filterOptions.gradeLevels}
             schoolYears={filterOptions.schoolYears}
-            statuses={filterOptions.statuses}
+            cities={filterOptions.cities}
           />
         </div>
 

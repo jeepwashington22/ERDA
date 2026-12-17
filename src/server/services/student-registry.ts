@@ -72,7 +72,7 @@ export type StudentRegistryFilters = {
   search?: string;
   grade?: string;
   year?: string;
-  status?: string;
+  city?: string;
 };
 
 const BASE_FROM = `
@@ -112,10 +112,12 @@ const WHERE_CLAUSE = `
       s.child_code ilike '%' || $1 || '%'
       or s.surname ilike '%' || $1 || '%'
       or s.first_name ilike '%' || $1 || '%'
+      or concat_ws(' ', s.first_name, s.middle_initial, s.surname) ilike '%' || $1 || '%'
+      or concat_ws(' ', s.surname, s.first_name, s.middle_initial) ilike '%' || $1 || '%'
     ))
     and ($2::text is null or gl.name = $2)
     and ($3::text is null or er.school_year = $3)
-    and ($4::text is null or er.education_status = $4)
+    and ($4::text is null or lc.name = $4)
 `;
 
 export async function getStudentRegistryRows(
@@ -123,8 +125,9 @@ export async function getStudentRegistryRows(
   page = 1,
   pageSize = 25,
 ): Promise<{ rows: StudentFullRow[]; totalCount: number }> {
-  const { search, grade, year, status } = filters;
-  const params = [search || null, grade || null, year || null, status || null];
+  const { grade, year, city } = filters;
+  const search = filters.search?.trim() || null;
+  const params = [search, grade || null, year || null, city || null];
   const offset = (page - 1) * pageSize;
 
   const [rows, countRows] = await Promise.all([
@@ -264,22 +267,22 @@ export async function getStudentRegistryRows(
 }
 
 export async function getStudentFilterOptions() {
-  const [gradeRows, yearRows, statusRows] = await Promise.all([
+  const [gradeRows, yearRows, cityRows] = await Promise.all([
     queryPostgres<{ name: string }>(
       "select distinct name from lookup_grade_levels where name is not null order by name asc",
     ),
     queryPostgres<{ school_year: string }>(
       "select distinct school_year from enrollment_records where school_year is not null order by school_year desc",
     ),
-    queryPostgres<{ education_status: string }>(
-      "select distinct education_status from enrollment_records where education_status is not null order by education_status asc",
+    queryPostgres<{ name: string }>(
+      "select distinct name from lookup_cities where name is not null order by name asc",
     ),
   ]);
 
   return {
     gradeLevels: gradeRows.map((r) => r.name),
     schoolYears: yearRows.map((r) => r.school_year),
-    statuses: statusRows.map((r) => r.education_status),
+    cities: cityRows.map((r) => r.name),
   };
 }
 // ============================================================================
@@ -394,8 +397,8 @@ export async function getLocationOptions() {
 export async function getStudentsForExport(
   filters: StudentRegistryFilters,
 ): Promise<StudentFullRow[]> {
-  const { search, grade, year, status } = filters;
-  const params = [search || null, grade || null, year || null, status || null];
+  const { search, grade, year, city } = filters;
+  const params = [search || null, grade || null, year || null, city || null];
 
   const rows = await queryPostgres<any>(
     `select

@@ -29,15 +29,25 @@ export function createRedisClient() {
     return null;
   }
 
-  return new Redis(backendConfig.redisUrl, {
+  const client = new Redis(backendConfig.redisUrl, {
     lazyConnect: true,
     enableOfflineQueue: false,
     maxRetriesPerRequest: 1,
     connectTimeout: 5000,
     retryStrategy(attempt) {
+      if (attempt >= 3) {
+        return null;
+      }
       return Math.min(attempt * 100, 2000);
     },
   });
+
+  // ioredis emits connection failures as "error" events. Keep Redis optional:
+  // cache operations handle failures, but an error listener prevents those
+  // failures from becoming an unhandled process event.
+  client.on("error", () => undefined);
+
+  return client;
 }
 
 export class RedisCacheService {
